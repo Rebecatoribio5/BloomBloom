@@ -94,9 +94,8 @@ public class Flower {
 
     //changes flower currentStage based on current Raleigh time.
 
-    public void updateFlowerStage(LocalTime sunrise, LocalTime sunset, LocalTime simulatedTime)   {
-        // TESTING: simulating the time for timer testing
-        LocalTime currentTime = simulatedTime;
+    public void updateFlowerStage(LocalTime sunrise, LocalTime sunset)   {
+       LocalTime currentTime = RaleighTimeZone.getRaleighTime().toLocalTime();
 
 
         //is current time before sunrise or at/after sunset?
