@@ -13,8 +13,9 @@ import java.io.IOException;
 import java.time.DayOfWeek;
 import java.awt.Image; //image is class in awt with methods for image quality/size
 import java.awt.GridBagLayout;  //type of layout manager
+// imported individually to see what specific classes are being utilized
 import java.time.LocalDate;
-
+import java.time.LocalTime;
 public class GardenGUI {
     private JFrame frame;
     private JLabel label;
@@ -22,13 +23,21 @@ public class GardenGUI {
     private JLabel dayLabel; //separate label to independently display day from flower name
     private JLabel imageLabel;
     private Garden garden; //so GUI can access the garden/flowers even after constructor done running
-
+    private LocalTime simulatedTime = LocalTime.of(0,0);
     //creates a new application window that displays Bloom Bloom at top
     public GardenGUI(Garden garden) {
         this.garden = garden;
         frame = new JFrame("Bloom Bloom"); //only window title
 
-        DayOfWeek today = RaleighTimeZone.getRaleighTime().getDayOfWeek();
+        //DayOfWeek today = RaleighTimeZone.getRaleighTime().getDayOfWeek();
+        DayOfWeek today = DayOfWeek.MONDAY;
+        // advances simulated time by 10 minutes every 5 seconds
+        Timer testTimer = new Timer(1000, e -> {
+            simulatedTime = simulatedTime.plusMinutes(10);
+        });
+
+        testTimer.start();
+
 
         /* accesses created time zone class, then retrieves the current date+time,
         after it figures out what exact weekday
@@ -52,14 +61,30 @@ public class GardenGUI {
         Flower flower = garden.getFlowerForDay(today);//flower based off current day
         if (flower != null ) {
             LocalDate todayDate = RaleighTimeZone.getRaleighTime().toLocalDate(); // stores/gets just the date
+
+
             try {
-               final SunriseSunset.SunTimes times = SunriseSunset.getTimes(todayDate);
-               flower.updateFlowerStage(times.getSunrise(), times.getSunset()); // updates flower by sun arguments
-               Timer timer = new Timer(60000, e ->
-               {flower.updateFlowerStage(times.getSunrise(), times.getSunset());
-                ImageIcon updatedImage = new ImageIcon(flower.getCurrentImage()); //updates image
-                imageLabel.setIcon(updatedImage); // displays new image by setIcon replacing the current image w/ update
-               });
+                   final SunriseSunset.SunTimes times = SunriseSunset.getTimes(todayDate);
+
+                   flower.updateFlowerStage(times.getSunrise(), times.getSunset(), simulatedTime); // updates flower by sun arguments
+
+                   Timer timer = new Timer(1000, e -> {
+                           // updated the flower's stage
+                        flower.updateFlowerStage(times.getSunrise(), times.getSunset(), simulatedTime);
+
+                          // load the image for the updated stage
+                        ImageIcon originalUpdatedImage = new ImageIcon(flower.getCurrentImage());
+
+                        // scale the image
+                        Image scaledUpdatedImage =
+                           originalUpdatedImage.getImage().getScaledInstance(350, 350, Image.SCALE_SMOOTH);
+
+                        // wrapping resized image in an image icon
+                        ImageIcon updatedImage = new ImageIcon(scaledUpdatedImage); // JLabel expects Icon not Image
+
+                       // replaces the current image in imageLabel by using setIcon method
+                        imageLabel.setIcon(updatedImage);
+                   });
                 timer.start();
             }catch (IOException | InterruptedException e) {
                 e.printStackTrace(); //prints details about the error
