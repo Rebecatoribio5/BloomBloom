@@ -9,9 +9,11 @@ add labels to panel > finally, attach the panel to the window*/
 import org.w3c.dom.ls.LSOutput;
 
 import javax.swing.*; // "*" imports all accessible classes in javax.swing
+import java.io.IOException;
 import java.time.DayOfWeek;
 import java.awt.Image; //image is class in awt with methods for image quality/size
 import java.awt.GridBagLayout;  //type of layout manager
+import java.time.LocalDate;
 
 public class GardenGUI {
     private JFrame frame;
@@ -27,6 +29,7 @@ public class GardenGUI {
         frame = new JFrame("Bloom Bloom"); //only window title
 
         DayOfWeek today = RaleighTimeZone.getRaleighTime().getDayOfWeek();
+
         /* accesses created time zone class, then retrieves the current date+time,
         after it figures out what exact weekday
          */
@@ -48,6 +51,30 @@ public class GardenGUI {
 
         Flower flower = garden.getFlowerForDay(today);//flower based off current day
         if (flower != null ) {
+            LocalDate todayDate = RaleighTimeZone.getRaleighTime().toLocalDate(); // stores/gets just the date
+            try {
+               final SunriseSunset.SunTimes times = SunriseSunset.getTimes(todayDate);
+               flower.updateFlowerStage(times.getSunrise(), times.getSunset()); // updates flower by sun arguments
+               Timer timer = new Timer(60000, e ->
+               {flower.updateFlowerStage(times.getSunrise(), times.getSunset());
+                ImageIcon updatedImage = new ImageIcon(flower.getCurrentImage()); //updates image
+                imageLabel.setIcon(updatedImage); // displays new image by setIcon replacing the current image w/ update
+               });
+                timer.start();
+            }catch (IOException | InterruptedException e) {
+                e.printStackTrace(); //prints details about the error
+            }
+
+            /* timer to repeatedly executes the code while the program runs
+           -first argument (60000): Sets the delay in milliseconds. 60,000 ms = 60 seconds,
+           -second argument (e -> { }): A lambda expression that tells the timer what code to execute each time it fires
+            */
+
+
+
+
+
+
             ImageIcon originalImage = new ImageIcon(flower.getCurrentImage()); /*keeping reference to OG image
                                                                                  before scaling */
 
@@ -95,6 +122,7 @@ public class GardenGUI {
         frame.add(panel);                      // add the main panel(including flower panel) to the window
 
         frame.setVisible(true);
+
 
 
 

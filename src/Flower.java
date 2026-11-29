@@ -40,6 +40,8 @@ public class Flower {
         return currentStage;
     }
 
+
+
     //setters
 
     public void setName(String name) {
@@ -63,6 +65,8 @@ public class Flower {
     }
 
 
+
+
     //switch method for obtaining the correct image depending on flower stage
     public String getCurrentImage() {
 
@@ -78,21 +82,36 @@ public class Flower {
 
             default:
                 return closedImage;
+        }
+    }
+
+
 
 
 
     //changes flower currentStage based on current Raleigh time.
 
-    public void updateFlowerStage(LocalTime sunrise, Localtime sunset)   {
+    public void updateFlowerStage(LocalTime sunrise, LocalTime sunset)   {
         LocalTime currentTime = RaleighTimeZone.getRaleighTime().toLocalTime();
 
         //is current time before sunrise or at/after sunset?
-        if (currentTime.isBefore(sunrise) || !currentTime.isBefore(sunset)) {
+        if (currentTime.isBefore(sunrise)) {
             currentStage = FlowerStage.CLOSED;
 
-        } else {
+        } else if (currentTime.isBefore(sunrise.plusMinutes(30))) {
+            currentStage = FlowerStage.PARTIALLY_OPEN;
+
+        } else if  (currentTime.isBefore(sunset)) {
             currentStage = FlowerStage.FULLY_OPEN;
+
+        } else if (currentTime.isBefore(sunset.plusMinutes(30))) {
+            currentStage = FlowerStage.PARTIALLY_OPEN;
+
+        } else {
+            currentStage = FlowerStage.CLOSED;
         }
+
+
 
 
 
@@ -102,6 +121,6 @@ public class Flower {
 
         }
 
-    }
 
-}
+
+
