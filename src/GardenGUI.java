@@ -6,13 +6,15 @@ display text (JLabel), and organize the layout (JPanel).*/
 /*organization for dummies: create window > create panel > create labels >
 add labels to panel > finally, attach the panel to the window*/
 
-import org.w3c.dom.ls.LSOutput;
 
 import javax.swing.*; // "*" imports all accessible classes in javax.swing
+import java.io.IOException;
 import java.time.DayOfWeek;
 import java.awt.Image; //image is class in awt with methods for image quality/size
 import java.awt.GridBagLayout;  //type of layout manager
-
+// imported individually to see what specific classes are being utilized
+import java.time.LocalDate;
+import java.time.LocalTime;
 public class GardenGUI {
     private JFrame frame;
     private JLabel label;
@@ -20,13 +22,15 @@ public class GardenGUI {
     private JLabel dayLabel; //separate label to independently display day from flower name
     private JLabel imageLabel;
     private Garden garden; //so GUI can access the garden/flowers even after constructor done running
-
     //creates a new application window that displays Bloom Bloom at top
     public GardenGUI(Garden garden) {
         this.garden = garden;
         frame = new JFrame("Bloom Bloom"); //only window title
 
         DayOfWeek today = RaleighTimeZone.getRaleighTime().getDayOfWeek();
+
+
+
         /* accesses created time zone class, then retrieves the current date+time,
         after it figures out what exact weekday
          */
@@ -48,6 +52,23 @@ public class GardenGUI {
 
         Flower flower = garden.getFlowerForDay(today);//flower based off current day
         if (flower != null ) {
+            LocalDate todayDate = RaleighTimeZone.getRaleighTime().toLocalDate(); // stores/gets just the date
+
+            final SunriseSunset.SunTimes times;
+            try {
+                 // stores the current day's sunset/sunrise times
+                 times = SunriseSunset.getTimes(todayDate);
+
+                // updates flower by sun arguments
+                 flower.updateFlowerStage(times.getSunrise(), times.getSunset());
+
+               // catches potential API exceptions and prints error information
+            }catch (IOException | InterruptedException e) {
+                e.printStackTrace(); //prints details about the error
+                return;
+            }
+
+
             ImageIcon originalImage = new ImageIcon(flower.getCurrentImage()); /*keeping reference to OG image
                                                                                  before scaling */
 
@@ -63,6 +84,31 @@ public class GardenGUI {
                                                                   vertical BoxLayout and centers it horizontally*/
             imageLabel = new JLabel(flowerImage);
             imageLabel.setAlignmentX(JLabel.CENTER_ALIGNMENT);
+
+
+            /* timer to repeatedly executes the code while the program runs
+           -first argument (60000): Sets the delay in milliseconds. 60,000 ms = 60 seconds,
+           -second argument (e -> { }): A lambda expression that tells the timer what code to execute each time it fires
+            */
+
+            Timer timer = new Timer(60000, e -> {
+                // updated the flower's stage
+                flower.updateFlowerStage(times.getSunrise(), times.getSunset());
+
+                // load the image for the updated stage
+                ImageIcon originalUpdatedImage = new ImageIcon(flower.getCurrentImage());
+
+                // scale the image
+                Image scaledUpdatedImage =
+                        originalUpdatedImage.getImage().getScaledInstance(350, 350, Image.SCALE_SMOOTH);
+
+                // wrapping resized image in an image icon
+                ImageIcon updatedImage = new ImageIcon(scaledUpdatedImage); // JLabel expects Icon not Image
+
+                // replaces the current image in imageLabel by using setIcon method
+                imageLabel.setIcon(updatedImage);
+            });
+            timer.start();
 
 
         }else { //accounting for weekends/null
@@ -95,6 +141,7 @@ public class GardenGUI {
         frame.add(panel);                      // add the main panel(including flower panel) to the window
 
         frame.setVisible(true);
+
 
 
 

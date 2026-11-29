@@ -1,5 +1,5 @@
-import java.time.LocalTime;
-
+import org.w3c.dom.ls.LSOutput;
+import java.time.LocalTime; //extracts just time portion from RaleighTimeZone
 //private instance variables
 public class Flower {
     private String name;
@@ -81,31 +81,27 @@ public class Flower {
 
 
 
-        }
+    //changes flower currentStage based on current Raleigh time.
 
-    }
-    public void updateStage(LocalTime currentTime,
-                            LocalTime sunrise,
-                            LocalTime sunset) {
+    public void updateFlowerStage(LocalTime sunrise, Localtime sunset)   {
+        LocalTime currentTime = RaleighTimeZone.getRaleighTime().toLocalTime();
 
-        LocalTime partiallyOpenTime = sunrise.plusMinutes(30);
-        LocalTime partiallyClosedTime = sunset.minusMinutes(30);
-
-        if (currentTime.isBefore(sunrise)
-                || !currentTime.isBefore(sunset)) {
-
+        //is current time before sunrise or at/after sunset?
+        if (currentTime.isBefore(sunrise) || !currentTime.isBefore(sunset)) {
             currentStage = FlowerStage.CLOSED;
 
-        } else if (currentTime.isBefore(partiallyOpenTime)
-                || !currentTime.isBefore(partiallyClosedTime)) {
-
-            currentStage = FlowerStage.PARTIALLY_OPEN;
-
         } else {
-
             currentStage = FlowerStage.FULLY_OPEN;
         }
-    }
 
+
+
+            }
+
+
+
+        }
+
+    }
 
 }
