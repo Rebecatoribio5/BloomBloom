@@ -15,11 +15,13 @@ import java.awt.GridBagLayout;  //type of layout manager
 // imported individually to see what specific classes are being utilized
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter; // allows time to be displayed without nanoseconds
 public class GardenGUI {
     private JFrame frame;
     private JLabel label;
     private JPanel panel;
     private JLabel dayLabel; //separate label to independently display day from flower name
+    private JLabel timeLabel;
     private JLabel imageLabel;
     private Garden garden; //so GUI can access the garden/flowers even after constructor done running
     //creates a new application window that displays Bloom Bloom at top
@@ -86,6 +88,9 @@ public class GardenGUI {
             imageLabel.setAlignmentX(JLabel.CENTER_ALIGNMENT);
 
 
+
+
+
             /* timer to repeatedly executes the code while the program runs
            -first argument (60000): Sets the delay in milliseconds. 60,000 ms = 60 seconds,
            -second argument (e -> { }): A lambda expression that tells the timer what code to execute each time it fires
@@ -107,6 +112,8 @@ public class GardenGUI {
 
                 // replaces the current image in imageLabel by using setIcon method
                 imageLabel.setIcon(updatedImage);
+
+                RaleighTimeZone.getRaleighTime();
             });
             timer.start();
 
@@ -123,9 +130,14 @@ public class GardenGUI {
         dayLabel = new JLabel(today.toString());
         dayLabel.setAlignmentX(JLabel.CENTER_ALIGNMENT);
 
+        timeLabel = new JLabel(RaleighTimeZone.getRaleighTime().toLocalTime().toString());
+        timeLabel.setAlignmentX(JLabel.CENTER_ALIGNMENT);
+
        panel.add(Box.createVerticalGlue());            // creates/fills empty space above
 
         panel.add(dayLabel);                          // weekday added to outer/main panel
+
+        panel.add(timeLabel);
 
         panel.add(Box.createVerticalGlue());         //  creates empty space between weekday and flower name+image
 

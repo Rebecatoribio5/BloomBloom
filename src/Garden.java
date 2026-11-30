@@ -12,7 +12,7 @@ public class Garden {
     // adding flowers to the garden
     public void addFlower(Flower flower) {
         if (flower != null && flowers.size() < 5) {
-            flowers.add(flower);
+            flowers.add(flower);// System.out.println(garden.getFlowerForDay(DayOfWeek.THURSDAY).getName());
         }
     }
     // finding the flower that is assigned to a weekday
