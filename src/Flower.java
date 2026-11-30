@@ -78,12 +78,14 @@ public class Flower {
 
             default:
                 return closedImage;
+        }
+    }
 
 
 
     //changes flower currentStage based on current Raleigh time.
 
-    public void updateFlowerStage(LocalTime sunrise, Localtime sunset)   {
+    public void updateFlowerStage(LocalTime sunrise, LocalTime sunset)   {
         LocalTime currentTime = RaleighTimeZone.getRaleighTime().toLocalTime();
 
         //is current time before sunrise or at/after sunset?
@@ -100,8 +102,6 @@ public class Flower {
 
 
 
-        }
 
-    }
 
 }
