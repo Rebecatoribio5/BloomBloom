@@ -7,15 +7,15 @@ display text (JLabel), and organize the layout (JPanel).*/
 add labels to panel > finally, attach the panel to the window*/
 
 
-import javax.swing.*; // "*" imports all accessible classes in javax.swing
+import javax.swing.*; // "*" imports all accessible classes in javax.swing including BoxLayout
 import java.io.IOException;
 import java.time.DayOfWeek;
 import java.awt.Image; //image is class in awt with methods for image quality/size
-import java.awt.GridBagLayout;  //type of layout manager
 // imported individually to see what specific classes are being utilized
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.time.format.DateTimeFormatter; // allows time to be displayed without nanoseconds
+
+
 public class GardenGUI {
     private JFrame frame;
     private JLabel label;
@@ -27,6 +27,7 @@ public class GardenGUI {
     //creates a new application window that displays Bloom Bloom at top
     public GardenGUI(Garden garden) {
         this.garden = garden;
+        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("h:mm:ss a");
         frame = new JFrame("Bloom Bloom"); //only window title
 
         DayOfWeek today = RaleighTimeZone.getRaleighTime().getDayOfWeek();
@@ -113,9 +114,15 @@ public class GardenGUI {
                 // replaces the current image in imageLabel by using setIcon method
                 imageLabel.setIcon(updatedImage);
 
-                RaleighTimeZone.getRaleighTime();
+
             });
             timer.start();
+            // every second the timer retrieves raleigh's latest time and applies the h:mm:ss format
+            Timer clockTimer = new Timer(1000, e -> {
+                timeLabel.setText(RaleighTimeZone.getRaleighTime().format(timeFormatter));
+            });
+
+            clockTimer.start();
 
 
         }else { //accounting for weekends/null
@@ -130,7 +137,7 @@ public class GardenGUI {
         dayLabel = new JLabel(today.toString());
         dayLabel.setAlignmentX(JLabel.CENTER_ALIGNMENT);
 
-        timeLabel = new JLabel(RaleighTimeZone.getRaleighTime().toLocalTime().toString());
+        timeLabel = new JLabel(RaleighTimeZone.getRaleighTime().toLocalTime().format(timeFormatter));
         timeLabel.setAlignmentX(JLabel.CENTER_ALIGNMENT);
 
        panel.add(Box.createVerticalGlue());            // creates/fills empty space above
