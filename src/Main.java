@@ -3,7 +3,7 @@ import java.time.DayOfWeek;
 
 
 void main() {
-    // EVERYTHING CURRENTLY UNDER THIS IS TESTING ONLY!!
+
     //"images/..." gives the location of the image as a text
     Flower tulip = new Flower("Tulip", "images/tulip_closed.png",
             "images/tulip_partial.png", "images/tulip_open.png");
@@ -32,6 +32,6 @@ void main() {
     garden.addFlower(carnation);
     garden.addFlower(poppy);
 
-   
-    GardenGUI gui = new GardenGUI(garden); //passing existing argument to constructor in GardenGUI
+    //passing existing argument to constructor in GardenGUI
+    GardenGUI gui = new GardenGUI(garden);
 }

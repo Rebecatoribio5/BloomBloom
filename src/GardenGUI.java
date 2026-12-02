@@ -140,7 +140,7 @@ public class GardenGUI {
         timeLabel = new JLabel(RaleighTimeZone.getRaleighTime().toLocalTime().format(timeFormatter));
         timeLabel.setAlignmentX(JLabel.CENTER_ALIGNMENT);
 
-       panel.add(Box.createVerticalGlue());            // creates/fills empty space above
+        panel.add(Box.createVerticalGlue());            // creates/fills empty space above
 
         panel.add(dayLabel);                          // weekday added to outer/main panel
 
