@@ -1,7 +1,7 @@
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 
-
+// Gets the current Raleigh date and time
 public class RaleighTimeZone {
 
     private static final ZoneId RALEIGH_ZONE =
