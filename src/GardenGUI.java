@@ -98,6 +98,10 @@ public class GardenGUI {
         // 0 = minimum value(midnight) , 1439 = max value(11:59pm), 720 = starting value (afternoon)
         timeSlider = new JSlider(0, 1439, 720);
 
+        // disables the simulation controls until simulation mode is activated.
+        daySelector.setEnabled(false);
+        timeSlider.setEnabled(false);
+
         // displays tick marks at six-hour intervals.
         timeSlider.setMajorTickSpacing(360);
         timeSlider.setPaintTicks(true);
@@ -147,7 +151,25 @@ public class GardenGUI {
             // converts the slider's selected minutes into a LocalTime value.
             LocalTime selectedTime = LocalTime.of(totalMinutes / 60, totalMinutes % 60);
 
+
+            // updates the simulated time stored in UserSimulationMode.
+            simulationMode.setSimulatedTime(selectedTime);
+
+            // updates the selected flower's stage using the new simulated time.
+            Flower selectedFlower = simulationMode.updateSelectedFlowerStage();
+
+            // updates the displayed clock to show the simulated time.
+            timeLabel.setText(selectedTime.format(timeFormatter));
+            if (selectedFlower != null) {
+                // updates the displayed flower name.
+                label.setText(selectedFlower.getName());
+
+                // updates the displayed flower image.
+                updateFlowerImage(selectedFlower);
+
+            }
         });
+
 
 
         // changes the active mode when the button is clicked.
@@ -299,6 +321,10 @@ public class GardenGUI {
         panel.add(timeLabel);
 
         panel.add(modeButton);
+
+        panel.add(daySelector);
+
+        panel.add(timeSlider);
 
         panel.add(Box.createVerticalGlue());//  creates empty space between weekday and flower name+image
 
