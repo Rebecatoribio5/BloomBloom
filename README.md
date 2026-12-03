@@ -33,3 +33,10 @@ Pixel Flower program that blooms in Realtime with Sunrise and Sunset in Raleigh,
 - IntelliJ Idea
 - **WIFI**
 - GSON Library: it has been added to our folder lib so it should download everything together
+
+**CREDITS**
+- Pixel Studio - made our flowers using pixel studio
+- Sunrise and Sunset Data: Sunrise-Sunset.org – Used to retrieve actual sunrise and sunset times for Raleigh, North Carolina.
+- Gson Library: Google Gson 2.13.2 – Used to parse JSON responses from the Sunrise-Sunset API.
+
+Would like to acknowledge these resources for helping make Bloom Bloom!.
