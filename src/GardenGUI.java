@@ -15,6 +15,7 @@ import java.awt.Image; //image is class in awt with methods for image quality/si
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter; // allows time to be displayed without nanoseconds
 import java.time.LocalTime;
+import java.util.Hashtable;
 
 public class GardenGUI {
     private JFrame frame;
@@ -107,6 +108,13 @@ public class GardenGUI {
         timeSlider.setPaintTicks(true);
         timeSlider.setPaintLabels(true);
 
+        Hashtable<Integer, JLabel> labels = new Hashtable<>();
+        labels.put(0, new JLabel("12 AM"));
+        labels.put(360, new JLabel("6 AM"));
+        labels.put(720, new JLabel("12 PM"));
+        labels.put(1080, new JLabel("6 PM"));
+        labels.put(1439, new JLabel("12 AM"));
+        timeSlider.setLabelTable(labels);
 
 
         // updates the simulation when the user selects a different weekday.
