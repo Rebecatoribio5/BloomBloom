@@ -369,11 +369,6 @@ public class GardenGUI {
 
 
 
-
-
-
-
-
     }
 
     // restores the garden display using the actual Raleigh date and time.

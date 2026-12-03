@@ -1,6 +1,3 @@
-import java.time.DayOfWeek;
-
-
 
 void main() {
 
