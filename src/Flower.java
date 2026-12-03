@@ -1,5 +1,7 @@
-import org.w3c.dom.ls.LSOutput;
-import java.time.LocalTime; //extracts just time portion from RaleighTimeZone
+
+//extracts just time portion from RaleighTimeZone
+import java.time.LocalTime;
+
 //private instance variables
 public class Flower {
     private String name;
@@ -22,7 +24,7 @@ public class Flower {
     }
 
 
-    //getters
+    // getters
     public String getName() {
         return name;
     }
@@ -45,8 +47,7 @@ public class Flower {
 
 
 
-    //setters
-
+    // setters
     public void setName(String name) {
         this.name = name;
     }
@@ -88,17 +89,26 @@ public class Flower {
         }
     }
 
-// I am going to see if this works
 
 
 
-    //changes flower currentStage based on current Raleigh time.
 
+    // changes flower currentStage based on current Raleigh time.
     public void updateFlowerStage(LocalTime sunrise, LocalTime sunset)   {
+
        LocalTime currentTime =  RaleighTimeZone.getRaleighTime().toLocalTime();
 
 
-        //is current time before sunrise or at/after sunset?
+        /* passes the Raleigh time to the overloaded method, which uses the same flower blooming/stage
+        logic for both real-time and simulation modes/
+        */
+        updateFlowerStage(currentTime, sunrise, sunset);
+            }
+
+
+    // changes flower stage by using the time provided by the caller in simulated mode
+    public void updateFlowerStage(LocalTime currentTime, LocalTime sunrise, LocalTime sunset) {
+
         if (currentTime.isBefore(sunrise)) {
             currentStage = FlowerStage.CLOSED;
 
@@ -115,11 +125,8 @@ public class Flower {
             currentStage = FlowerStage.CLOSED;
         }
 
+    }
 
-
-
-
-            }
 
 
 
