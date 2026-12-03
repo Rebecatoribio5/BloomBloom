@@ -113,7 +113,7 @@ public class GardenGUI {
         labels.put(360, new JLabel("6 AM"));
         labels.put(720, new JLabel("12 PM"));
         labels.put(1080, new JLabel("6 PM"));
-        labels.put(1439, new JLabel("12 AM"));
+        labels.put(1439, new JLabel("11:59 PM"));
         timeSlider.setLabelTable(labels);
 
 
@@ -191,6 +191,23 @@ public class GardenGUI {
                 daySelector.setEnabled(true);
                 timeSlider.setEnabled(true);
 
+                // updates the displayed weekday to the selected simulation day.
+                dayLabel.setText(simulationMode.getSelectedDate().getDayOfWeek().toString());
+
+                // updates the displayed clock to the simulated time.
+                timeLabel.setText(simulationMode.getSimulatedTime().format(timeFormatter));
+
+                // retrieves and updates the selected flower's stage.
+                Flower selectedFlower = simulationMode.updateSelectedFlowerStage();
+
+                // displays the selected flower's name and image.
+                if (selectedFlower != null) {
+                    label.setText(selectedFlower.getName());
+                    updateFlowerImage(selectedFlower);
+                } else {
+                    label.setText("No flower assigned.");
+                    imageLabel.setIcon(null);
+                }
                 
 
                 // stops the real-time flower updates.
@@ -299,12 +316,6 @@ public class GardenGUI {
 
             });
             timer.start();
-            // every second the timer retrieves raleigh's latest time and applies the h:mm:ss format
-            clockTimer = new Timer(1000, e -> {
-                timeLabel.setText(RaleighTimeZone.getRaleighTime().format(timeFormatter));
-            });
-
-            clockTimer.start();
 
 
         }else { //accounting for weekends/null
@@ -321,6 +332,13 @@ public class GardenGUI {
 
         timeLabel = new JLabel(RaleighTimeZone.getRaleighTime().toLocalTime().format(timeFormatter));
         timeLabel.setAlignmentX(JLabel.CENTER_ALIGNMENT);
+
+        // updates the displayed clock every second, including on weekends.
+        clockTimer = new Timer(1000, e -> {
+            timeLabel.setText(RaleighTimeZone.getRaleighTime().format(timeFormatter));
+        });
+
+        clockTimer.start();
 
         panel.add(Box.createVerticalGlue());            // creates/fills empty space above
 
