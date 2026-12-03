@@ -11,19 +11,22 @@ Pixel Flower program that blooms in Realtime with Sunrise and Sunset in Raleigh,
  
 **Major Features** 🏵️
 - Five unique flowers:
-- Sunrise and Sunset realtime:
+- Sunrise and Sunset in real time:
 - Three flower stages:
 - Automatic updates
 - Weekend resting state:
 
 **Java Concepts implemented** 🌼
-- 
--
+- Object-Oriented Programming (OOP): Used classes and objects that represent flowers, the garden, and the graphical interface
+-  Encapsulation: used private fields and public methods to manage and access object information
+-  Collections: we used ArrayLists that store and manage five flower objects in the garden
+-  Additional concept: ENUM we used to define three flower stages: CLOSED, PARTIALLY_OPEN, FULLY_OPEN
 
 **Instructions for compiling and running the program** 🌷
--
--
--
+-- download or clone the BloomBloom repository from GitHub
+- open the project in IntelliJ IDEA
+- make sure the lib folder that contains GSON is included in the project
+  
 
 **Any setup requirements or dependencies** 🌺
 - JDK 11 or later
