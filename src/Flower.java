@@ -106,7 +106,7 @@ public class Flower {
             }
 
 
-    // changes flower stage by using the time provided by the caller in simulated mode
+    // changes flower stage by using the time provided by the caller
     public void updateFlowerStage(LocalTime currentTime, LocalTime sunrise, LocalTime sunset) {
 
         if (currentTime.isBefore(sunrise)) {

@@ -86,6 +86,8 @@ public class GardenGUI {
         // creates the button used to switch to simulation mode.
         modeButton = new JButton("Simulation Mode");
 
+        modeButton.setAlignmentX(JButton.CENTER_ALIGNMENT);
+
         // creates a dropdown containing weekdays Monday through Friday.
         daySelector = new JComboBox<>(new DayOfWeek[]{
                 DayOfWeek.MONDAY,
@@ -364,8 +366,6 @@ public class GardenGUI {
         frame.add(panel);                      // add the main panel(including flower panel) to the window
 
         frame.setVisible(true);
-
-
 
 
 

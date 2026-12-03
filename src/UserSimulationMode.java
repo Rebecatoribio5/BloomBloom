@@ -44,7 +44,7 @@ public class UserSimulationMode {
 
     }
 
-    // updates the simulated time based on what timer the user selects within the GUI
+    // updates the simulated time based on what timer the user selects within the GUI slider
     public void setSimulatedTime(LocalTime simulatedTime) {
         this.simulatedTime = simulatedTime;
     }
