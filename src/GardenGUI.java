@@ -20,13 +20,45 @@ public class GardenGUI {
     private JFrame frame;
     private JLabel label;
     private JPanel panel;
-    private JLabel dayLabel; //separate label to independently display day from flower name
+
+   //separate label to independently display day from flower name
+    private JLabel dayLabel;
     private JLabel timeLabel;
     private JLabel imageLabel;
-    private Garden garden; //so GUI can access the garden/flowers even after constructor done running
+
+    //so GUI can access the garden/flowers even after constructor done running
+    private Garden garden;
+
+    // stores the UserSimulationMode objects so the GUI can access and control the simulation
+    private UserSimulationMode simulationMode;
+
+    // tracks if the GUI is currently displaying simulation mode.
+    private boolean simulationActive = false;
+
+    // button that allows the user to switch between real-time and simulation modes.
+    private JButton modeButton;
+
+    // dropdown menu that lets the user select a weekday for simulation.
+    private JComboBox<DayOfWeek> daySelector;
+
+    // timer that updates the flower using actual Raleigh time.
+    private Timer timer;
+
+    // timer that updates the displayed clock every second.
+    private Timer clockTimer;
+
     //creates a new application window that displays Bloom Bloom at top
     public GardenGUI(Garden garden) {
         this.garden = garden;
+
+        // creates the simulation object using the same garden object as the GUI
+        try {
+            simulationMode = new UserSimulationMode(garden);
+        } catch (IOException | InterruptedException e) {
+            e.printStackTrace();
+            return;
+        }
+
         DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("h:mm:ss a");
         frame = new JFrame("Bloom Bloom"); //only window title
 
@@ -44,9 +76,33 @@ public class GardenGUI {
         // frame doesn't fully close when "X" is clicked. must tell java to close application.
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
+        //area inside window where objects such as flower image can be held
+        panel = new JPanel();
 
-        panel = new JPanel(); //area inside window where objects such as flower image can be held
+        // creates the button used to switch to simulation mode.
+        modeButton = new JButton("Simulation Mode");
 
+        // creates a dropdown containing weekdays Monday through Friday.
+        daySelector = new JComboBox<>(new DayOfWeek[]{
+                DayOfWeek.MONDAY,
+                DayOfWeek.TUESDAY,
+                DayOfWeek.WEDNESDAY,
+                DayOfWeek.THURSDAY,
+                DayOfWeek.FRIDAY
+        });
+
+        // changes the active mode when the button is clicked.
+        // addActionListener() tells java what do to when button clicked
+        // setText() changes button display text
+        modeButton.addActionListener(e -> {
+            simulationActive = !simulationActive;
+
+            if (simulationActive) {
+                modeButton.setText("Real-Time Mode");
+            } else {
+                modeButton.setText("Simulation Mode");
+            }
+        });
 
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS)); /* setLayout() tells the panel which layout
                                                                   manager to use, boxlayout is a swing layout
@@ -118,7 +174,7 @@ public class GardenGUI {
             });
             timer.start();
             // every second the timer retrieves raleigh's latest time and applies the h:mm:ss format
-            Timer clockTimer = new Timer(1000, e -> {
+            timer = new Timer(60000, e -> {
                 timeLabel.setText(RaleighTimeZone.getRaleighTime().format(timeFormatter));
             });
 
@@ -146,7 +202,9 @@ public class GardenGUI {
 
         panel.add(timeLabel);
 
-        panel.add(Box.createVerticalGlue());         //  creates empty space between weekday and flower name+image
+        panel.add(modeButton);
+
+        panel.add(Box.createVerticalGlue());//  creates empty space between weekday and flower name+image
 
         if (flower!= null) {
             flowerPanel.add(imageLabel);           // image added to inner panel
