@@ -11,7 +11,7 @@ Pixel Flower program that blooms in Realtime with Sunrise and Sunset in Raleigh,
  
 **Major Features** 🏵️
 - Five unique flowers:
-- Sunrise and Sunset in real time:
+- Sunrise and Sunset in real time: and used Sunrise-Sunet.org to get the sunset
 - Three flower stages:
 - Automatic updates
 - Weekend resting state:
