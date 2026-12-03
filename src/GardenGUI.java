@@ -14,7 +14,7 @@ import java.awt.Image; //image is class in awt with methods for image quality/si
 // imported individually to see what specific classes are being utilized
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter; // allows time to be displayed without nanoseconds
-
+import java.time.LocalTime;
 
 public class GardenGUI {
     private JFrame frame;
@@ -40,6 +40,9 @@ public class GardenGUI {
 
     // dropdown menu that lets the user select a weekday for simulation.
     private JComboBox<DayOfWeek> daySelector;
+
+    // slider that lets the user choose a simulated time of day.
+    private JSlider timeSlider;
 
     // timer that updates the flower using actual Raleigh time.
     private Timer timer;
@@ -91,23 +94,117 @@ public class GardenGUI {
                 DayOfWeek.FRIDAY
         });
 
+        // creates a time slider ranging from midnight to 11:59 PM, starting at noon.
+        // 0 = minimum value(midnight) , 1439 = max value(11:59pm), 720 = starting value (afternoon)
+        timeSlider = new JSlider(0, 1439, 720);
+
+        // displays tick marks at six-hour intervals.
+        timeSlider.setMajorTickSpacing(360);
+        timeSlider.setPaintTicks(true);
+        timeSlider.setPaintLabels(true);
+
+
+
+        // updates the simulation when the user selects a different weekday.
+        daySelector.addActionListener(e -> {
+            DayOfWeek selectedDay = (DayOfWeek) daySelector.getSelectedItem();
+
+            try {
+                simulationMode.setSelectedDay(selectedDay);
+
+                // updates the selected flower's stage using the simulated time.
+                Flower selectedFlower = simulationMode.updateSelectedFlowerStage();
+
+                // updates the displayed weekday.
+                dayLabel.setText(selectedDay.toString());
+
+                // checks whether a flower exists for the selected weekday.
+                if (selectedFlower != null) {
+
+                    // Updates the displayed flower name.
+                    label.setText(selectedFlower.getName());
+
+                    // Displays the selected flower's current image.
+                    updateFlowerImage(selectedFlower);
+
+                } else {
+                    // Prevents the previous flower from remaining visible.
+                    label.setText("No flower assigned.");
+                    imageLabel.setIcon(null);
+                }
+
+            } catch (IOException | InterruptedException ex) {
+                ex.printStackTrace();
+            }
+        });
+
+        // updates the simulated garden when the user moves the time slider.
+        timeSlider.addChangeListener(e -> {
+
+            // retrieves the slider's selected value in minutes.
+            int totalMinutes = timeSlider.getValue();
+
+            // converts the slider's selected minutes into a LocalTime value.
+            LocalTime selectedTime = LocalTime.of(totalMinutes / 60, totalMinutes % 60);
+
+        });
+
+
         // changes the active mode when the button is clicked.
         // addActionListener() tells java what do to when button clicked
-        // setText() changes button display text
         modeButton.addActionListener(e -> {
             simulationActive = !simulationActive;
 
             if (simulationActive) {
+                // updates the button to allow returning to real-time mode.
                 modeButton.setText("Real-Time Mode");
+                daySelector.setEnabled(true);
+                timeSlider.setEnabled(true);
+
+                
+
+                // stops the real-time flower updates.
+                if (timer != null) {
+                    timer.stop();
+                }
+
+                // stops the real-time clock updates.
+                if (clockTimer != null) {
+                    clockTimer.stop();
+                }
+
             } else {
+                // updates the button to allow entering simulation mode again.
                 modeButton.setText("Simulation Mode");
+                daySelector.setEnabled(false);
+                timeSlider.setEnabled(false);
+
+                // restores the garden using the actual Raleigh date and time.
+                try {
+                    showRealTimeGarden();
+                } catch (IOException | InterruptedException ex) {
+                    ex.printStackTrace();
+                }
+
+                // resumes real-time flower updates if the timer exists.
+                if (timer != null) {
+                    timer.start();
+                }
+
+                // resumes the real-time clock if the timer exists.
+                if (clockTimer != null) {
+                    clockTimer.start();
+                }
             }
         });
-
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS)); /* setLayout() tells the panel which layout
                                                                   manager to use, boxlayout is a swing layout
                                                                   manager to arrange components in a single row/column,
                                                                   Y_AXIS to stack vertically.*/
+
+        // creates an empty label that can display flower images in either mode.
+        imageLabel = new JLabel();
+        imageLabel.setAlignmentX(JLabel.CENTER_ALIGNMENT);
 
         Flower flower = garden.getFlowerForDay(today);//flower based off current day
         if (flower != null ) {
@@ -141,8 +238,7 @@ public class GardenGUI {
             label = new JLabel(flower.getName()); //text INSIDE the window
             label.setAlignmentX(JLabel.CENTER_ALIGNMENT);        /*sets alignment horizontally within
                                                                   vertical BoxLayout and centers it horizontally*/
-            imageLabel = new JLabel(flowerImage);
-            imageLabel.setAlignmentX(JLabel.CENTER_ALIGNMENT);
+            imageLabel.setIcon(flowerImage);
 
 
 
@@ -153,7 +249,7 @@ public class GardenGUI {
            -second argument (e -> { }): A lambda expression that tells the timer what code to execute each time it fires
             */
 
-            Timer timer = new Timer(60000, e -> {
+            timer = new Timer(60000, e -> {
                 // updated the flower's stage
                 flower.updateFlowerStage(times.getSunrise(), times.getSunset());
 
@@ -174,7 +270,7 @@ public class GardenGUI {
             });
             timer.start();
             // every second the timer retrieves raleigh's latest time and applies the h:mm:ss format
-            timer = new Timer(60000, e -> {
+            clockTimer = new Timer(1000, e -> {
                 timeLabel.setText(RaleighTimeZone.getRaleighTime().format(timeFormatter));
             });
 
@@ -206,9 +302,7 @@ public class GardenGUI {
 
         panel.add(Box.createVerticalGlue());//  creates empty space between weekday and flower name+image
 
-        if (flower!= null) {
-            flowerPanel.add(imageLabel);           // image added to inner panel
-        }
+        flowerPanel.add(imageLabel);
         flowerPanel.add(label);                   // flower name added to inner panel
 
         panel.add(flowerPanel);                 // adding inner flower panel to outer main panel
@@ -228,5 +322,64 @@ public class GardenGUI {
 
 
 
+    }
+
+    // restores the garden display using the actual Raleigh date and time.
+    private void showRealTimeGarden() throws IOException, InterruptedException {
+
+        // retrieves the current Raleigh date and time.
+        java.time.ZonedDateTime currentTime = RaleighTimeZone.getRaleighTime();
+
+        // gets the actual weekday and date.
+        DayOfWeek today = currentTime.getDayOfWeek();
+        LocalDate todayDate = currentTime.toLocalDate();
+
+        // updates the displayed weekday and clock.
+        dayLabel.setText(today.toString());
+        timeLabel.setText(currentTime.format(
+                DateTimeFormatter.ofPattern("h:mm:ss a")));
+
+        // retrieves the flower assigned to the actual weekday.
+        Flower flower = garden.getFlowerForDay(today);
+
+        if (flower != null) {
+
+            // retrieves sunrise and sunset only when a flower exists.
+            SunriseSunset.SunTimes times = SunriseSunset.getTimes(todayDate);
+
+            // updates the flower stage using the actual Raleigh time.
+            flower.updateFlowerStage(
+                    currentTime.toLocalTime(),
+                    times.getSunrise(),
+                    times.getSunset());
+
+            // restores the actual flower name and image.
+            label.setText(flower.getName());
+            updateFlowerImage(flower);
+
+        } else {
+
+            // displays the resting message on weekends.
+            label.setText("The garden is resting. . .");
+            imageLabel.setIcon(null);
+        }
+    }
+
+    // updates the displayed flower image.
+    private void updateFlowerImage(Flower flower) {
+
+        // checks that a flower exists before trying to retrieve its image.
+        if (flower != null) {
+
+            // retrieves the image associated with the flower's current stage.
+            ImageIcon originalImage = new ImageIcon(flower.getCurrentImage());
+
+            // resizes the image to fit the GUI.
+            Image scaledImage = originalImage.getImage().getScaledInstance(
+                    350, 350, Image.SCALE_SMOOTH);
+
+            // displays the resized image in the existing image label.
+            imageLabel.setIcon(new ImageIcon(scaledImage));
+        }
     }
 }
